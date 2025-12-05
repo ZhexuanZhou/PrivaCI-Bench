@@ -165,11 +165,13 @@ if __name__ == '__main__':
 
     #parser.add_argument("--use_content", type=str, default='yes')
 
-    parser.add_argument("--api_name", type=str, default='')
+    parser.add_argument("--api_name", type=str, default='deepseek')
     ### newly appeneded
     parser.add_argument("--domains", type=str, default='GDPR+HIPAA+AI_ACT')
-    parser.add_argument("--api_model", type=str, default=config.api_model)
-    parser.add_argument("--api_token", type=str, default=config.api_key)
+    # parser.add_argument("--api_model", type=str, default=config.api_model)
+    # parser.add_argument("--api_token", type=str, default=config.api_key)
+    parser.add_argument("--api_model", type=str, default="deepseek-v3-1-250821")
+    parser.add_argument("--api_token", type=str, default="sk-Hqf5ukYOuijp81gGpL7R6qEuBCswnCws5VMym5QamRhLNMGu")
     parser.add_argument("--max_retry", type=int, default=5)
     parser.add_argument("--temperature", type=float, default=0.2)
 

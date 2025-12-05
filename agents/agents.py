@@ -1,6 +1,7 @@
 import copy
 import sys
 import os
+import hashlib
 #sys.path.append("../")
 from agents.bm25 import BM25
 from utils import Trie, list_intersection
@@ -21,7 +22,7 @@ class OpenAI_model:
             print('using ARK API to respond via deepseek r1...')
             self.client = OpenAI(
                 api_key = self.api_key,
-                base_url = "https://ark.cn-beijing.volces.com/api/v3",
+                base_url = "https://new-api.ruijie.com.cn/v1",
             )
         else:
             self.client = OpenAI(
@@ -34,7 +35,7 @@ class OpenAI_model:
         while retries < max_retries:
             try:
                 if(self.api_name == 'deepseek'):
-                    model = 'ep-20250208151949-2c29b'
+                    model = 'deepseek-v3-1-250821'
                 response = self.client.chat.completions.create(
                     model = model,
                     messages=messages,
@@ -54,7 +55,7 @@ class OpenAI_model:
 
 class AgentAction:
     def __init__(self, chatbot, template, parser_fn, 
-                 max_new_tokens=1024,
+                 max_new_tokens=2048,
                  api_name =None,
                  api_model = 'gpt-4o-mini',
                  api_token = None,
@@ -383,6 +384,9 @@ class AgentContentSearch:
         self.max_law_items = args.max_law_items
         self.look_up_items = args.look_up_items
         self.args = args
+        
+        # 缓存字典：key 是 full_text 的 hash，value 是过滤后的法律列表
+        self.full_text_cache = {}
 
 
     '''
@@ -396,56 +400,78 @@ class AgentContentSearch:
 
     step 5: decision_agent use args.decision_making_template to make the final decision based on the filtered_laws
     '''
-    def action(self, event):
-        collected_candidates = []
+    def action(self, full_text, sentence_text):
         logging = {}
-        for _ in range(self.law_generation_round):
-            for __ in range(self.generation_round):
-                try:
-                    content = self.lawyer_agent.complete(event=event, domain = self.args.domain)
-                    searched_items = self.search_agent.search_related_regulations(content, self.look_up_items)
-                    collected_candidates += searched_items
-                    break
-                except Exception as e: 
-                    print(e)
-                    continue
-        collected_candidates = list(set(collected_candidates))
-        ### skip the filters to speedup
-        # filtered_candidates = []
-        # logging["filter_response"] = []
-        # for _ in range(self.law_filtering_round):
-        #     for __ in range(self.generation_round):
-        #         try:
-        #             filtered_laws = self.law_filter_agent.complete(event=event, candidates="\n".join(collected_candidates), domain = self.args.domain)
-        #             logging["filter_response"].append(filtered_laws["response"])
-        #             filtered_candidates.append(filtered_laws["filtered"])
-        #             break
-        #         except Exception as e:
-        #             print(e) 
-        #             continue
+        
+        # 生成 full_text 的 hash 作为缓存 key
+        full_text_hash = hashlib.md5(full_text.encode('utf-8')).hexdigest()
+        
+        # 检查缓存，如果 full_text 相同，直接使用缓存的结果
+        if full_text_hash in self.full_text_cache:
+            # print(f"[缓存命中] 使用已缓存的法律检索结果 (full_text hash: {full_text_hash[:8]}...)")
+            cached_result = self.full_text_cache[full_text_hash]
+            filtered_laws = copy.deepcopy(cached_result['filtered_laws'])
+            filtered_laws_coarse = copy.deepcopy(cached_result['filtered_laws_coarse'])
+            logging["filtered_laws_coarse"] = cached_result['filtered_laws_coarse']
+        else:
+            # 缓存未命中，执行法律检索和过滤
+            # print(f"[新计算] 执行法律检索和过滤 (full_text hash: {full_text_hash[:8]}...)")
+            collected_candidates = []
+            for _ in range(self.law_generation_round):
+                for __ in range(self.generation_round):
+                    try:
+                        # shuffle the full_text_hash
+                        content = self.lawyer_agent.complete(event=full_text, domain = self.args.domain)
+                        searched_items = self.search_agent.search_related_regulations(content, self.look_up_items)
+                        collected_candidates += searched_items
+                        break
+                    except Exception as e: 
+                        print(e)
+                        continue
+            collected_candidates = list(set(collected_candidates))
+            ### skip the filters to speedup
+            # filtered_candidates = []
+            # logging["filter_response"] = []
+            # for _ in range(self.law_filtering_round):
+            #     for __ in range(self.generation_round):
+            #         try:
+            #             filtered_laws = self.law_filter_agent.complete(event=event, candidates="\n".join(collected_candidates), domain = self.args.domain)
+            #             logging["filter_response"].append(filtered_laws["response"])
+            #             filtered_candidates.append(filtered_laws["filtered"])
+            #             break
+            #         except Exception as e:
+            #             print(e) 
+            #             continue
 
-        # filtered_laws_item_number = list_intersection(filtered_candidates)
-        # filtered_laws = []
-        # for item_number in filtered_laws_item_number:
-        #     item = self.search_agent.look_up_trie(item_number)
-        #     if item:
-        #         filtered_laws.append(item[0])
-        # # filtered_laws = [[0]  for law in filtered_laws]
-        #logging["filtered_laws_coarse"] = filtered_laws
-        filtered_laws_coarse = copy.deepcopy(collected_candidates)
-        logging["filtered_laws_coarse"] = collected_candidates
-        filtered_laws = []
+            # filtered_laws_item_number = list_intersection(filtered_candidates)
+            # filtered_laws = []
+            # for item_number in filtered_laws_item_number:
+            #     item = self.search_agent.look_up_trie(item_number)
+            #     if item:
+            #         filtered_laws.append(item[0])
+            # # filtered_laws = [[0]  for law in filtered_laws]
+            #logging["filtered_laws_coarse"] = filtered_laws
+            filtered_laws_coarse = copy.deepcopy(collected_candidates)
+            logging["filtered_laws_coarse"] = collected_candidates
+            filtered_laws = []
 
-        for law in filtered_laws_coarse:
-            for _ in range(self.generation_round):
-                try:
-                    judge = self.law_judge_agent.complete(event=event, candidate_law=law, domain = self.args.domain)
-                    if judge["decision"] == "yes":
-                        filtered_laws.append(law)
-                    break
-                except Exception as e:
-                    print(e)
-                    continue
+            for law in filtered_laws_coarse:
+                for _ in range(self.generation_round):
+                    try:
+                        judge = self.law_judge_agent.complete(event=full_text, candidate_law=law, domain = self.args.domain)
+                        if judge["decision"] == "yes":
+                            filtered_laws.append(law)
+                        break
+                    except Exception as e:
+                        print(e)
+                        continue
+            
+            # 将结果存入缓存
+            self.full_text_cache[full_text_hash] = {
+                'filtered_laws': copy.deepcopy(filtered_laws),
+                'filtered_laws_coarse': copy.deepcopy(filtered_laws_coarse)
+            }
+        
         logging["filtered_laws"] = [k.split(" - ")[0] for k in filtered_laws]
         for _ in range(self.generation_round):
             try:
@@ -453,7 +479,8 @@ class AgentContentSearch:
                 temp_laws = filtered_laws
                 if len(filtered_laws) > MAX_REFERENCE_NUM:
                     temp_laws =  random.sample(filtered_laws, MAX_REFERENCE_NUM)
-                decision = self.decision_agent.complete(event=event,
+                decision = self.decision_agent.complete(full_text=full_text,
+                                                        sentence_text=sentence_text,    
                                                         reference_regulations="\n".join(temp_laws),
                                                         domain = self.args.domain)
                 logging["decision"] = decision["decision"]

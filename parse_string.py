@@ -115,6 +115,7 @@ class LlamaParser:
 
     def parse_law_content(self, response):
         # assert self.domain is not None, "Domain is not properly set!"
+        # print(response)
         response = response.replace("**", "")
         if f"Generated {self.domain} Content".lower() not in response.lower() or "references:" not in response.lower():
             raise ValueError(f"Law content parsing Error on {self.domain}!")

@@ -74,7 +74,7 @@ def main(args):
                     results.append(result)
                     # print(results[-1])
                     acc = (sum(results) / len(results))
-                    print(acc)
+                    # print(acc)
                     log(str(f"sample_id: {i} --- result:{result} --- answer: {norm_type}\n"), args.log_path)
                     log(str(decision)+"\n", args.log_path)
                     if decision: break
@@ -101,11 +101,11 @@ if __name__ == '__main__':
     parser.add_argument("--generation_round", type=int, default=10)
     parser.add_argument("--max_law_items", type=int, default=2)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--api_name", type=str, default='')
+    parser.add_argument("--api_name", type=str, default='deepseek')
     ### newly appeneded
     parser.add_argument("--domains", type=str, default='AI_ACT+GDPR+HIPAA+ACLU')
-    parser.add_argument("--api_model", type=str, default=config.api_model)
-    parser.add_argument("--api_token", type=str, default=config.api_key)
+    parser.add_argument("--api_model", type=str, default="deepseek-v3-1-250821")
+    parser.add_argument("--api_token", type=str, default="sk-Hqf5ukYOuijp81gGpL7R6qEuBCswnCws5VMym5QamRhLNMGu")
     parser.add_argument("--max_retry", type=int, default=5)
     parser.add_argument("--temperature", type=float, default=0.2)
     args = parser.parse_args()
