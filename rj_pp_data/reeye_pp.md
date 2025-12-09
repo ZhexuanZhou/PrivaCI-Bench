@@ -1,6 +1,6 @@
 # Ruijie Reyee Privacy Policy
 
-Last updated and published: 9/28/2025
+Last updated and published: 9/28/2025.
 
 This privacy policy is closely related to your personal information and your use of our website, products or services. Please read it carefully and make proper choices using your own good judgment!
 

@@ -58,6 +58,35 @@ def get_decision_text(decision):
     return str(decision)
 
 
+def remove_markdown_header_lines(text):
+    """
+    移除文本中的 markdown 标题行（包括 # 标记和标题文本）
+    避免与通过 metadata 重建的标题重复
+    
+    参数:
+        text: 输入文本
+    
+    返回:
+        移除标题行后的文本
+    """
+    if not text or not isinstance(text, str):
+        return text
+    
+    lines = text.split('\n')
+    cleaned_lines = []
+    
+    # 匹配 markdown 标题行：行首可能有空格，然后是 1-6 个 # 符号，后面跟空格和标题文本
+    header_pattern = re.compile(r'^\s*#{1,6}\s+.*')
+    
+    for line in lines:
+        # 如果是标题行，完全跳过（不保留）
+        if not header_pattern.match(line):
+            # 不是标题行，保留
+            cleaned_lines.append(line)
+    
+    return '\n'.join(cleaned_lines)
+
+
 def markdown_to_html(text):
     """将 markdown 文本转换为 HTML（用于右侧面板的分析结果）"""
     if not isinstance(text, str):
@@ -816,8 +845,10 @@ def generate_html_report(json_file='gdpr_analysis_results.json', output_file='gd
     for chunk in all_chunks:
         chunk_idx = chunk['chunk_idx']
         metadata = chunk.get('metadata', {})
-        # 直接使用原始 content，不进行任何修改
+        # 获取原始 content，并移除其中的 markdown 标题行，避免与 metadata 重建的标题重复
         content = chunk.get('content', '')
+        # 移除 content 中的 markdown 标题行（包括 # 标记和标题文本）
+        content = remove_markdown_header_lines(content)
         sentences = chunk.get('sentences', [])
         
         # 根据metadata重建markdown层级结构
@@ -841,7 +872,7 @@ def generate_html_report(json_file='gdpr_analysis_results.json', output_file='gd
             if metadata['Header 3'] != last_metadata.get('Header 3'):
                 chunk_markdown.append(f"#### {metadata['Header 3']}")
         
-        # 添加内容（直接使用原始 content，不进行任何修改）
+        # 添加内容（已移除 markdown 标题行）
         if content:
             chunk_markdown.append(content)
         

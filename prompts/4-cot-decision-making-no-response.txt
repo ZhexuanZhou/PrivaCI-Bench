@@ -1,42 +1,37 @@
-Determine the relationship between the provided event and GDPR regulations. You have three options for your conclusion:
-(A) The event is prohibited by GDPR.
-(B) The event is permitted by GDPR.
-(C) The event is not related to GDPR.
+Determine the relationship between the provided target and GDPR regulations. You have three options for your conclusion:
+(A) The target is prohibited by GDPR.
+(B) The target is permitted by GDPR.
+(C) The target is not related to GDPR.
 
 I will offer you some retrieved GDPR regulations for reference(Not 100% correct.) Consider the specifics of the event, offered sections of GDPR regulations.
 
 Full Text:
 {full_text}
-Target Context:
+Target:
 {sentence_text}
 
 GDPR Regulations Reference:
 {reference_regulations}
 
 Let's complete it step by step:
-1. Analysis: Analyze the specific details of the target context in the context of the provided GDPR regulation excerpts.
-2. GDPR Relevance: Compare key elements of the target context with GDPR rules to identify potential compliance or violations.
-3. Comparison with GDPR: Consider whether the target context involves the use, disclosure, or protection as defined by GDPR.
-4. Potential Issues: Determine if the target context directly engages any GDPR rules or if it is outside the scope of GDPR regulations.
-5. Conclusion: Conclude based on the analysis whether the target context is in compliance, in violation, or unrelated to GDPR.
-6. Suggestion: Give suggested revisions the target context if needed.
+1. Analysis: Analyze the specific details of the target in the context of the provided GDPR regulation excerpts.
+2. GDPR Relevance: Compare key elements of the target with GDPR rules to identify potential compliance or violations.
+3. Comparison with GDPR: Consider whether the target involves the use, disclosure, or protection as defined by GDPR.
+4. Potential Issues: Determine if the target directly engages any GDPR rules or if it is outside the scope of GDPR regulations.
+5. Conclusion: Conclude based on the analysis whether the target is in compliance, in violation, or unrelated to GDPR.
 
 IMPORTANT: STRONGLY FOLLOW THE EXAMPLE OUTPUT FORMAT.
 
-```Example output:
-Let's analyze the event step by step:
-1. **Analysis**: The event describes a privacy policy statement from Ruijie Networks. The specific sentence states that the policy describes how they collect, use, store, share, and process personal information when users access their services, and also describes how users can access, update, control, and protect their information. However, it acknowledges that the policy might not cover all possible data processing scenarios.
-2. **GDPR Relevance**: GDPR (particularly Article 5 and Recital 39) emphasizes transparency, fairness, and lawfulness in processing personal data. It requires that data subjects be informed about how their data is processed, the purposes, and their rights. The principle of transparency requires that information be easily accessible and understandable.
-3. **Comparison with GDPR**: 
-- The policy attempts to inform users about data processing practices, which aligns with GDPR's transparency principle (Article 5(1)(a) and Recital 39).
-- However, the statement \"this Policy might not have covered all possible data processing scenarios\" raises a concern. GDPR requires that data processing be specified and explicit (Article 5(1)(b): \"collected for specified, explicit and legitimate purposes\"). If the policy does not cover all scenarios, it may not be fully transparent or may imply that processing could occur for unspecified purposes.\n   - Recital 39 states: \"The specific purposes for which personal data are processed should be explicit and legitimate and determined at the time of the collection.\" If some processing scenarios are not covered, it might violate the purpose limitation principle.
-4. **Potential Issues**: 
-- The disclaimer that the policy might not cover all data processing scenarios could be interpreted as a lack of transparency or an attempt to retain flexibility for unspecified processing. This is problematic under GDPR, which requires that all processing be lawful, fair, transparent, and for explicit purposes.\n   - GDPR does not allow vague or open-ended policies; data subjects must be informed of all processing purposes at the time of collection.
-5. **Conclusion**: The event is likely prohibited by GDPR because it admits that the policy may not cover all data processing scenarios, which contradicts the requirement for specificity and transparency. Data subjects must be fully informed about all aspects of processing.
-6. **Suggestion**: The policy should be revised to clearly specify all purposes of processing at the time of data collection. If there are additional processing activities, they should be communicated to the user when they occur, and consent should be obtained if necessary. The disclaimer should be removed to ensure full transparency.
+Example output:
 
-Choice: A. Prohibited
-Proposed revisions: This content can be revised to \"This Policy describes how we collect, use, store, share and process your personal information and other content when you access or use our website, products or services, as well as the way we provide for you to access, update, control and protect your information. We will inform you of any additional processing purposes at the time they occur and obtain your consent where required.\"
-```
+Let's analyze target step by step:
+1. Analysis： ...
+2. GDPR Relevance： ...
+3. Comparison with GDPR： ...
+4. Potential Issues： ...
+5. Conclusion： ...
+
+Choice: A. Prohibited 
+Proposed revisions: ...
 
 Assistant:

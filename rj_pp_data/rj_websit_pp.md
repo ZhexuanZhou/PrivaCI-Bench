@@ -8,19 +8,6 @@ Ruijie Networks Co., Ltd. and its subsidiaries (“Ruijie” or “We”) are fu
 
 This Policy describes how we collect, use, store, share and process your personal information and other content when you access or use our website, products or services, as well as the way we provide for you to access, update, control and protect your information, but this Policy might not have covered all possible data processing scenarios. The information collection policy on product- or service-specific data may be published by Ruijie in supplementary policies, subsequent updates to this Policy, policy statements accompanied to products or services, or notifications provided specifically when data are collected. For residents from the European Economic Area (“EEA”) or the UK, please also refer to our EEA/UK Specific Terms for additional terms that will apply to the processing of personal data relating to you.
 
-This Policy will help you understand the following:
-I. What Personal Information We Collect About You
-II. How We Use Cookies and Similar Technologies
-III. How We Collect and Use, Entrust Other to Process, Share, Transfer, and Publicly Disclose Your Personal Information
-IV. How to Access or Modify Your Personal Information
-V. How We Protect Your Personal Information
-VI. How We Process Children’s Personal Information
-VII. Exceptions to the Application of this Policy
-VIII. How Your Personal Information is Transferred Globally
-IX. Updates to This Policy
-X. How to Get in Touch with Us
-XI. EEA/UK SPECIFIC TERMS
-
 ## I. What Personal Information We Collect About You
 
 On our website, you can ask for help, register to request for materials, or join the community to participate in our activities; you can also obtain performance support you may need via our related products or services to meet your business and daily needs. We need to collect some information for providing you with certain business functions. If you choose to use this business function, you need to provide us or allow us to collect the necessary information, including general personal information (including your name, phone number, and e-mail, company name); network identification information (including system account number, devices and topology, IP address, e-mail address and password, passphrase, and passphrase-protected key related to the foregoing); personal browsing history (referring to user operation records stored in logs, including website browsing history, software use history, and click history); frequently used personal device information (including hardware and software serial number, device MAC address, software list, and unique device identification code); specific personal location information (including country 、 region、 address ) ;user experience feedback, such as any feedback you provide about the use of our website, products and services, purchase requirements, comments, and satisfaction; social account information depending on what you actually provide or what we actually collect.

@@ -146,10 +146,11 @@ def get_embedding_with_cache(embed_config, text, cache):
 
 # 初始化 langchain 的文本分割器（用于句子分割）
 # 使用较小的 chunk_size 和合适的 separators 来实现句子级别的分割
+# 注意：移除了 " " 和 "" 分隔符，避免在逗号处分割句子
 _sentence_splitter = RecursiveCharacterTextSplitter(
     chunk_size=500,  # 设置较小的chunk_size，确保每个chunk大约是一个句子
     chunk_overlap=0,  # 句子之间不需要重叠
-    separators=["\n\n", "\n", ". ", "! ", "? ", "。", "！", "？", " ", ""],  # 优先按句子分割
+    separators=["\n\n", "\n", ". ", "! ", "? ", "。", "！", "？"],  # 优先按句子分割，不包含空格和空字符串
     length_function=len,
     is_separator_regex=False
 )
@@ -246,8 +247,37 @@ def split_sentences(text):
                         current_block = []
                         in_list = False
                 
-                # 添加到当前块
-                current_block.append(line)
+                # 对于普通文本，在遇到换行符时，先对当前块进行分割，然后再处理新行
+                # 这样可以确保换行符分隔的句子不会被合并
+                if current_block:
+                    # 先处理当前块
+                    block_text = '\n'.join(current_block)
+                    sentences = _split_text_to_sentences_langchain(block_text)
+                    result.extend(sentences)
+                    current_block = []
+                
+                # 处理新行（单独处理，避免合并）
+                # 但要注意：如果这一行是上一句的继续（比如以句号开头），应该合并
+                sentences = _split_text_to_sentences_langchain(line)
+                
+                # 检查第一个句子是否以句号开头，如果是，应该与前一个结果合并
+                if sentences and result:
+                    first_sent = sentences[0].strip()
+                    if first_sent.startswith('.'):
+                        # 移除开头的句号，合并到前一个句子
+                        last_sent = result[-1]
+                        # 如果前一个句子以句号结尾，直接合并；否则添加句号
+                        if not last_sent.rstrip().endswith('.'):
+                            result[-1] = last_sent.rstrip() + '. ' + first_sent[1:].lstrip()
+                        else:
+                            result[-1] = last_sent.rstrip() + ' ' + first_sent[1:].lstrip()
+                        # 处理剩余的句子
+                        if len(sentences) > 1:
+                            result.extend(sentences[1:])
+                    else:
+                        result.extend(sentences)
+                else:
+                    result.extend(sentences)
         
         # 处理最后一个块
         if current_block:
@@ -256,13 +286,21 @@ def split_sentences(text):
                 result.append('\n'.join(current_block))
             else:
                 # 普通文本使用 langchain 分割器按句子分割
+                # 注意：这里不应该有普通文本块，因为我们在处理每一行时就已经分割了
+                # 但为了安全起见，仍然保留这个逻辑
                 block_text = '\n'.join(current_block)
                 sentences = _split_text_to_sentences_langchain(block_text)
                 result.extend(sentences)
         
-        # 过滤空结果
-        result = [s.strip() for s in result if s.strip()]
-        return result if result else [text]
+        # 过滤空结果，但保留句子末尾的标点符号
+        # 使用 rstrip() 只移除右侧空白，保留句号等标点符号
+        filtered_result = []
+        for s in result:
+            s_cleaned = s.rstrip()  # 只移除右侧空白，保留句号
+            if s_cleaned:  # 只检查是否有内容（不包括空白）
+                filtered_result.append(s_cleaned)
+        
+        return filtered_result if filtered_result else [text]
         
     except Exception as e:
         # 如果分割失败，返回原文本
@@ -288,10 +326,57 @@ def _split_text_to_sentences_langchain(text):
         # 它会智能地处理 e.g.、网址等，不会错误地拆分
         chunks = _sentence_splitter.split_text(text)
         
-        # 过滤空结果并清理
-        result = [chunk.strip() for chunk in chunks if chunk.strip()]
+        # 过滤空结果并清理，但保留句子末尾的标点符号
+        # 使用 rstrip() 只移除右侧空白，保留句号等标点符号
+        # 同时，如果句子不以标点符号结尾，检查下一个chunk是否以标点开头，如果是则添加
+        result = []
+        for i, chunk in enumerate(chunks):
+            chunk_cleaned = chunk.rstrip()  # 只移除右侧空白，保留句号
+            if chunk_cleaned:  # 只检查是否有内容（不包括空白）
+                # 如果当前chunk不以标点符号结尾，且不是最后一个chunk
+                # 检查下一个chunk是否以标点开头（可能是分割器留下的）
+                if not chunk_cleaned.endswith(('.', '!', '?', '。', '！', '？')):
+                    # 检查下一个chunk
+                    if i + 1 < len(chunks):
+                        next_chunk = chunks[i + 1].lstrip()
+                        # 如果下一个chunk以标点开头，说明当前句子应该以该标点结尾
+                        if next_chunk.startswith(('.', '!', '?', '。', '！', '？')):
+                            # 添加句号到当前句子末尾
+                            chunk_cleaned = chunk_cleaned + '.'
+                result.append(chunk_cleaned)
         
-        return result if result else [text]
+        # 后处理：如果任何chunk超过500字符且包含多个句子，进一步分割
+        final_result = []
+        import re
+        for chunk in result:
+            if len(chunk) > 500:
+                # 尝试在句号、问号、感叹号处进一步分割
+                # 使用正则表达式查找所有句子（以句号、问号、感叹号结尾，后跟空格或换行）
+                sentences = re.findall(r'[^.!?\n]*[.!?](?:\s+|$)', chunk)
+                # 清理句子（去除首尾空白，但保留句号等标点符号）
+                sentences = [s.rstrip() for s in sentences if s.rstrip()]
+                
+                # 如果成功分割成多个句子，使用分割结果；否则保留原chunk
+                if len(sentences) > 1:
+                    final_result.extend(sentences)
+                else:
+                    final_result.append(chunk)
+            else:
+                final_result.append(chunk)
+        
+        # 修复以句号开头的句子：移除前导句号，不要合并（因为已经正确分割了）
+        fixed_result = []
+        for i, sent in enumerate(final_result):
+            # 如果句子以句号、问号、感叹号开头（可能是分割器留下的），移除它
+            if sent.strip().startswith(('.', '!', '?')):
+                # 移除开头的标点符号和空格
+                cleaned_sent = sent.strip().lstrip('.!?').lstrip()
+                if cleaned_sent:
+                    fixed_result.append(cleaned_sent)
+            else:
+                fixed_result.append(sent)
+        
+        return fixed_result if fixed_result else [text]
     except Exception as e:
         print(f"警告: langchain 句子分割失败: {e}")
         # 如果 langchain 分割失败，使用简单的回退方法
@@ -400,6 +485,7 @@ def main():
     text_splitter = MarkdownHeaderTextSplitter(
         headers_to_split_on=header_to_split_on,
         return_each_line=False,
+        strip_headers=True,
     )
     
     chunks = text_splitter.split_text(pp_content)
@@ -407,7 +493,7 @@ def main():
     # 1. 获取每个chunk的embedding（使用缓存）
     print("正在获取chunk的embedding...")
     embed_config = {
-        "model_id": "Qwen3-embed",
+        "model_id": "Qwen3-Embed",
         "url": "http://172.30.232.97:3306"
     }
     
@@ -480,7 +566,8 @@ def main():
     n_clusters = min(suggested_clusters, len(valid_chunks))
     
     # 获取聚类标签
-    cluster_labels = fcluster(linkage_matrix, n_clusters, criterion='maxclust')
+    # cluster_labels = fcluster(linkage_matrix, n_clusters, criterion='maxclust')
+    cluster_labels = fcluster(linkage_matrix, 0.55, criterion='distance')
     
     # 4. 输出聚类结果
     print(f"\n聚类完成，共 {n_clusters} 个聚类")
@@ -505,6 +592,10 @@ def main():
     
     # 5. 可选：绘制树状图
     try:
+        # 从输入文件名中提取后缀（不含路径和扩展名）
+        input_basename = os.path.splitext(os.path.basename(input_file))[0]
+        dendrogram_filename = f'chunk_clustering_dendrogram_{input_basename}.png'
+        
         plt.figure(figsize=(15, 8))
         dendrogram(linkage_matrix, labels=[f"Chunk{i}" for i in range(len(valid_chunks))])
         plt.title('Chunk Hierarchical Clustering ')
@@ -512,8 +603,8 @@ def main():
         plt.ylabel('Distance')
         plt.xticks(rotation=90)
         plt.tight_layout()
-        plt.savefig('chunk_clustering_dendrogram.png', dpi=150, bbox_inches='tight')
-        print(f"\n树状图已保存为: chunk_clustering_dendrogram.png")
+        plt.savefig(dendrogram_filename, dpi=150, bbox_inches='tight')
+        print(f"\n树状图已保存为: {dendrogram_filename}")
     except Exception as e:
         print(f"警告: 无法绘制树状图: {e}")
 
@@ -545,9 +636,9 @@ def main():
         "law_judge_template": "prompts/3-judge-regulation-prompt.txt",
         "decision_making_template": "prompts/4-cot-decision-making-no-response.txt",
         "lawyer_tokens": 2048,
-        "law_filter_tokens": 1024,
-        "decision_tokens": 1024,
-        "law_judge_tokens": 1024,
+        "law_filter_tokens": 2048,
+        "decision_tokens": 2048,
+        "law_judge_tokens": 2048,
         "law_generation_round": 3,
         "law_filtering_round": 3,
         "generation_round": 5,
@@ -555,11 +646,11 @@ def main():
         "look_up_items": 3,
         "seed": 42,
         "api_name": "deepseek",
-        "domains": "GDPR+HIPAA+AI_ACT",
+        "domains": "GDPR",
         "api_model": "deepseek-v3-1-250821",
         "api_token": "sk-Hqf5ukYOuijp81gGpL7R6qEuBCswnCws5VMym5QamRhLNMGu",
         "max_retry": 5,
-        "temperature": 0.2,
+        "temperature": 0.3,
         "kb": kb,
         "domain": domain
     }

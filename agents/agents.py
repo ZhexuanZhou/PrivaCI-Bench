@@ -429,28 +429,6 @@ class AgentContentSearch:
                         print(e)
                         continue
             collected_candidates = list(set(collected_candidates))
-            ### skip the filters to speedup
-            # filtered_candidates = []
-            # logging["filter_response"] = []
-            # for _ in range(self.law_filtering_round):
-            #     for __ in range(self.generation_round):
-            #         try:
-            #             filtered_laws = self.law_filter_agent.complete(event=event, candidates="\n".join(collected_candidates), domain = self.args.domain)
-            #             logging["filter_response"].append(filtered_laws["response"])
-            #             filtered_candidates.append(filtered_laws["filtered"])
-            #             break
-            #         except Exception as e:
-            #             print(e) 
-            #             continue
-
-            # filtered_laws_item_number = list_intersection(filtered_candidates)
-            # filtered_laws = []
-            # for item_number in filtered_laws_item_number:
-            #     item = self.search_agent.look_up_trie(item_number)
-            #     if item:
-            #         filtered_laws.append(item[0])
-            # # filtered_laws = [[0]  for law in filtered_laws]
-            #logging["filtered_laws_coarse"] = filtered_laws
             filtered_laws_coarse = copy.deepcopy(collected_candidates)
             logging["filtered_laws_coarse"] = collected_candidates
             filtered_laws = []

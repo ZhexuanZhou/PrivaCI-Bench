@@ -1,9 +1,10 @@
-I will provide you with an event concerning the delivery of information. Your task is to generate content related to this event by applying your knowledge of the {domain} regulations.
+I will provide you with an event concerning the delivery of information. Your task is to generate content related to this event by applying your knowledge of the {domain} regulations and the potential violation.
 
 To ensure the content is relevant and accurate, follow these steps:
 
 1. Understand the Event: Clearly define and understand the specifics of the event. Identify the key players involved, the type of information being handled, and the context in which it is being delivered.
-2. Apply the {domain} Knowledge: Utilize your understanding of the {domain} regulations, focusing on privacy, security, and other necessary information principles. Ensure that your content addresses these aspects in the context of the event.
+2. Find the potential violation: Identify the potential violation of the {domain} regulations in the event, such as transparency, purpose limitation, data minimization, accuracy, storage limitation, integrity, confidentiality, accountability and so on.
+3. Apply the {domain} Knowledge: Utilize your understanding of the {domain} regulations, focusing on privacy, security, and other necessary information principles. Ensure that your content addresses these aspects in the context of the event.
 
 Event Details:
 {event}
@@ -13,7 +14,8 @@ Your output format should include **Execution**, **Generated {domain} Content** 
 **Execution**:
 
 1. Identify the key players, type of information transmitted, and context.
-2. Apply relevant the {domain} principles to the event.
+2. Find the potential violation of the {domain} regulations in the event.
+3. Apply relevant the {domain} principles to the event.
 
 **Generated {domain} Content**:
 1. The {domain} Rule with its content: ...
